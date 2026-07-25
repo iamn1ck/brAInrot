@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Node.js Process Form</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
+      --card-bg: rgba(30, 41, 59, 0.7);
+      --card-border: rgba(255, 255, 255, 0.1);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent-purple: #8b5cf6;
+      --accent-cyan: #06b6d4;
+      --accent-pink: #ec4899;
+      --input-bg: rgba(15, 23, 42, 0.6);
+      --input-border: rgba(139, 92, 246, 0.3);
+      --input-focus: #8b5cf6;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--bg-gradient);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 580px;
+      background: var(--card-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      padding: 2.5rem;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5),
+                  0 0 40px rgba(139, 92, 246, 0.15);
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.35rem 0.85rem;
+      border-radius: 9999px;
+      background: rgba(139, 92, 246, 0.15);
+      border: 1px solid rgba(139, 92, 246, 0.3);
+      color: #c084fc;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.75rem;
+    }
+
+    h1 {
+      font-size: 2.2rem;
+      font-weight: 700;
+      background: linear-gradient(to right, #ffffff, #c084fc, #38bdf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.5rem;
+    }
+
+    p.subtitle {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .server-status {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      margin-top: 1rem;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 10px #10b981;
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    label {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: #cbd5e1;
+    }
+
+    .input-wrapper {
+      position: relative;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 0.9rem 1.2rem;
+      background: var(--input-bg);
+      border: 1.5px solid var(--input-border);
+      border-radius: 14px;
+      color: #ffffff;
+      font-size: 1rem;
+      font-family: inherit;
+      outline: none;
+      transition: all 0.25s ease;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--input-focus);
+      box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.2);
+    }
+
+    input[type="text"]::placeholder {
+      color: #64748b;
+    }
+
+    .button-group {
+      display: flex;
+      gap: 0.75rem;
+    }
+
+    button {
+      flex: 1;
+      padding: 0.9rem 1.5rem;
+      border: none;
+      border-radius: 14px;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    button.btn-primary {
+      background: linear-gradient(135deg, var(--accent-purple), #6366f1);
+      color: #ffffff;
+      box-shadow: 0 4px 15px rgba(139, 92, 246, 0.4);
+    }
+
+    button.btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(139, 92, 246, 0.6);
+    }
+
+    button.btn-primary:active {
+      transform: translateY(0);
+    }
+
+    /* Result Display */
+    .result-card {
+      margin-top: 1.75rem;
+      padding: 1.25rem;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .result-card.active {
+      display: block;
+    }
+
+    .result-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.75rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .result-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #38bdf8;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .metric-box {
+      background: rgba(255, 255, 255, 0.03);
+      padding: 0.6rem;
+      border-radius: 10px;
+      text-align: center;
+    }
+
+    .metric-label {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .metric-value {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #f1f5f9;
+      margin-top: 0.2rem;
+    }
+
+    pre {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+      color: #a7f3d0;
+      background: #090d16;
+      padding: 1rem;
+      border-radius: 10px;
+      overflow-x: auto;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <span class="badge">Static HTML Server :3000</span>
+      <h1>Node.js String Processor</h1>
+      <p class="subtitle">Submits string input to Node backend server at <code>/process</code></p>
+      <div class="server-status">
+        <span class="status-dot"></span>
+        <span>Target Endpoint: <strong>http://localhost:5000/process</strong></span>
+      </div>
+    </div>
+
+    <form id="processForm" action="http://localhost:5000/process" method="POST">
+      <div class="form-group">
+        <label for="inputString">Enter Your Text</label>
+        <div class="input-wrapper">
+          <input 
+            type="text" 
+            id="inputString" 
+            name="input" 
+            placeholder="Type something cool here..." 
+            required
+            autocomplete="off"
+          />
+        </div>
+      </div>
+
+      <div class="button-group">
+        <button type="submit" class="btn-primary" id="submitBtn">
+          <span>Process String</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="22" y1="2" x2="11" y2="13"></line>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+          </svg>
+        </button>
+      </div>
+    </form>
+
+    <div class="result-card" id="resultCard">
+      <div class="result-header">
+        <span class="result-title">⚡ Response from /process</span>
+        <span id="timestamp" style="font-size:0.75rem; color: var(--text-muted);"></span>
+      </div>
+
+      <div class="metrics-grid">
+        <div class="metric-box">
+          <div class="metric-label">Input Length</div>
+          <div class="metric-value" id="metricLength">0</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">Uppercase</div>
+          <div class="metric-value" id="metricUpper">-</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">Reversed</div>
+          <div class="metric-value" id="metricReversed">-</div>
+        </div>
+      </div>
+
+      <pre><code id="jsonResponse">Waiting for request...</code></pre>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById('processForm');
+    const input = document.getElementById('inputString');
+    const resultCard = document.getElementById('resultCard');
+    const jsonResponse = document.getElementById('jsonResponse');
+    const metricLength = document.getElementById('metricLength');
+    const metricUpper = document.getElementById('metricUpper');
+    const metricReversed = document.getElementById('metricReversed');
+    const timestampSpan = document.getElementById('timestamp');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const textValue = input.value.trim();
+      if (!textValue) return;
+
+      jsonResponse.textContent = "Processing request on http://localhost:5000/process ...";
+      resultCard.classList.add('active');
+
+      try {
+        const response = await fetch('http://localhost:5000/process', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ input: textValue })
+        });
+
+        if (!response.ok) {
+          throw new Error(`Server returned HTTP ${response.status}`);
+        }
+
+        const data = await response.json();
+        
+        // Render JSON and metrics
+        jsonResponse.textContent = JSON.stringify(data, null, 2);
+        metricLength.textContent = data.length ?? textValue.length;
+        metricUpper.textContent = data.processed ?? textValue.toUpperCase();
+        metricReversed.textContent = data.reversed ?? textValue.split('').reverse().join('');
+        timestampSpan.textContent = new Date(data.timestamp).toLocaleTimeString();
+      } catch (err) {
+        jsonResponse.textContent = `Error connecting to backend server:\n${err.message}\n\nMake sure backend server is running on http://localhost:5000!`;
+        metricLength.textContent = '-';
+        metricUpper.textContent = '-';
+        metricReversed.textContent = '-';
+      }
+    });
+  </script>
+</body>
+</html>

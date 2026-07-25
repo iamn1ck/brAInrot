@@ -1,0 +1,9 @@
+{
+  "name": "static-server",
+  "version": "1.0.0",
+  "description": "Static HTML Server serving index.html on port 3000",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  }
+}

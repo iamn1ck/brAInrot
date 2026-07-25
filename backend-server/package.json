@@ -1,0 +1,9 @@
+{
+  "name": "backend-server",
+  "version": "1.0.0",
+  "description": "Node.js Backend Server handling /process endpoint on port 5000",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  }
+}
