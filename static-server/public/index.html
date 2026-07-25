@@ -270,14 +270,27 @@
 
     <form id="processForm" action="http://localhost:5000/process" method="POST">
       <div class="form-group">
-        <label for="inputString">Enter Your Text</label>
+        <label for="inputString">Enter YouTube Video URL</label>
         <div class="input-wrapper">
           <input 
             type="text" 
             id="inputString" 
             name="input" 
-            placeholder="Type something cool here..." 
+            placeholder="https://www.youtube.com/watch?v=dQw4w9WgXcQ" 
             required
+            autocomplete="off"
+          />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="textPrompt">Text Prompt for DeepSeek (Optional)</label>
+        <div class="input-wrapper">
+          <input 
+            type="text" 
+            id="textPrompt" 
+            name="prompt" 
+            placeholder="e.g. Summarize the key points from this video" 
             autocomplete="off"
           />
         </div>
@@ -285,7 +298,7 @@
 
       <div class="button-group">
         <button type="submit" class="btn-primary" id="submitBtn">
-          <span>Process String</span>
+          <span>Process & Request DeepSeek</span>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <line x1="22" y1="2" x2="11" y2="13"></line>
             <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
@@ -302,15 +315,15 @@
 
       <div class="metrics-grid">
         <div class="metric-box">
-          <div class="metric-label">Input Length</div>
-          <div class="metric-value" id="metricLength">0</div>
+          <div class="metric-label">Status</div>
+          <div class="metric-value" id="metricLength">-</div>
         </div>
         <div class="metric-box">
-          <div class="metric-label">Uppercase</div>
+          <div class="metric-label">Video ID</div>
           <div class="metric-value" id="metricUpper">-</div>
         </div>
         <div class="metric-box">
-          <div class="metric-label">Reversed</div>
+          <div class="metric-label">Valid URL</div>
           <div class="metric-value" id="metricReversed">-</div>
         </div>
       </div>
@@ -322,16 +335,18 @@
   <script>
     const form = document.getElementById('processForm');
     const input = document.getElementById('inputString');
+    const promptInput = document.getElementById('textPrompt');
     const resultCard = document.getElementById('resultCard');
     const jsonResponse = document.getElementById('jsonResponse');
-    const metricLength = document.getElementById('metricLength');
-    const metricUpper = document.getElementById('metricUpper');
-    const metricReversed = document.getElementById('metricReversed');
+    const metricStatus = document.getElementById('metricLength');
+    const metricVideoId = document.getElementById('metricUpper');
+    const metricValid = document.getElementById('metricReversed');
     const timestampSpan = document.getElementById('timestamp');
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const textValue = input.value.trim();
+      const promptValue = promptInput.value.trim();
       if (!textValue) return;
 
       jsonResponse.textContent = "Processing request on http://localhost:5000/process ...";
@@ -343,26 +358,22 @@
           headers: {
             'Content-Type': 'application/json'
           },
-          body: JSON.stringify({ input: textValue })
+          body: JSON.stringify({ input: textValue, prompt: promptValue })
         });
-
-        if (!response.ok) {
-          throw new Error(`Server returned HTTP ${response.status}`);
-        }
 
         const data = await response.json();
         
         // Render JSON and metrics
         jsonResponse.textContent = JSON.stringify(data, null, 2);
-        metricLength.textContent = data.length ?? textValue.length;
-        metricUpper.textContent = data.processed ?? textValue.toUpperCase();
-        metricReversed.textContent = data.reversed ?? textValue.split('').reverse().join('');
-        timestampSpan.textContent = new Date(data.timestamp).toLocaleTimeString();
+        metricStatus.textContent = data.success ? '200 OK' : `400 ERROR`;
+        metricVideoId.textContent = data.videoId ?? '-';
+        metricValid.textContent = data.success ? 'YES' : 'NO';
+        timestampSpan.textContent = data.timestamp ? new Date(data.timestamp).toLocaleTimeString() : '';
       } catch (err) {
         jsonResponse.textContent = `Error connecting to backend server:\n${err.message}\n\nMake sure backend server is running on http://localhost:5000!`;
-        metricLength.textContent = '-';
-        metricUpper.textContent = '-';
-        metricReversed.textContent = '-';
+        metricStatus.textContent = 'ERR';
+        metricVideoId.textContent = '-';
+        metricValid.textContent = 'NO';
       }
     });
   </script>
